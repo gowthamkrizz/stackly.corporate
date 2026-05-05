@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Stackly IT | Enterprise IT Solutions & Digital Transformation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  
+  <style> 
+  
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; color: #1a2634; overflow-x: hidden; scroll-behavior: smooth; }
+
+    .gradient-bg {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2;
+      background: linear-gradient(145deg, #13c4d1 0%, #50a2d2 30%, #b8d9f0 60%, #a5cde8 100%);
+      animation: bgShift 15s infinite alternate ease-in-out;
+    }
+    @keyframes bgShift {
+      0%  { background: linear-gradient(145deg, #ffffff 0%, #d4eaf7 30%, #b8d9f0 60%, #a5cde8 100%); }
+      100%{ background: linear-gradient(145deg, #f5fafd 0%, #cde5f5 30%, #b8d9f0 60%, #9dc8e8 100%); }
+    }
+
+    .waves-container { position: fixed; bottom: 0; left: 0; width: 100%; height: 150px; z-index: -1; pointer-events: none; }
+    .waves { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; }
+    .parallax > use { animation: moveWaves 20s cubic-bezier(0.55,0.5,0.45,0.5) infinite; }
+    .parallax > use:nth-child(1){ animation-delay:-2s; animation-duration:10s; }
+    .parallax > use:nth-child(2){ animation-delay:-3s; animation-duration:14s; }
+    .parallax > use:nth-child(3){ animation-delay:-4s; animation-duration:18s; }
+    @keyframes moveWaves{ 0%{ transform:translate3d(-90px,0,0); } 100%{ transform:translate3d(85px,0,0); } }
+
+    .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; pointer-events: none; }
+    .particle { position: absolute; background: rgba(0,119,182,0.12); border-radius: 50%; animation: floatParticle 14s infinite linear; }
+    @keyframes floatParticle {
+      0%  { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.5; } 90% { opacity: 0.5; }
+      100%{ transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+    }
+
+    ::-webkit-scrollbar{ width:5px; }
+    ::-webkit-scrollbar-track{ background:#eef2f5; }
+    ::-webkit-scrollbar-thumb{ background:#0077b6; border-radius:10px; }
+
+    .container { max-width:1280px; margin:0 auto; padding:0 28px; position:relative; z-index:2; }
+
+    /* ── LOADER ── */
+    .loader-wrapper {
+      position:fixed; top:0; left:0; width:100%; height:100%;
+      background:linear-gradient(135deg,#0a0f1c,#0e1a2a);
+      display:flex; justify-content:center; align-items:center;
+      z-index:9999; transition:opacity .8s ease,visibility .8s;
+    }
+    .loader-content{ text-align:center; animation:pulseGlowLoader 1.5s infinite alternate; }
+    .loader-logo{ font-size:3rem; font-weight:800; color:#ffffff; }
+    .loader-logo span{ color:#00d4ff; text-shadow:0 0 12px rgba(0,212,255,.5); }
+    .loader-dots{ display:flex; justify-content:center; gap:12px; margin-top:25px; }
+    .loader-dots div{ width:12px; height:12px; background:#00d4ff; border-radius:50%; animation:techBounceLoader .7s infinite alternate; }
+    .loader-dots div:nth-child(2){ animation-delay:.2s; }
+    .loader-dots div:nth-child(3){ animation-delay:.4s; }
+    @keyframes techBounceLoader{ 0%{ transform:translateY(0); opacity:.3; } 100%{ transform:translateY(-20px); opacity:1; } }
+    @keyframes pulseGlowLoader{ 0%{ text-shadow:0 0 0px rgba(0,212,255,0); } 100%{ text-shadow:0 0 20px rgba(0,212,255,.6); } }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      position:sticky; top:0; z-index:1000;
+      background:rgba(255,255,255,0.92);
+      backdrop-filter:blur(12px);
+      border-bottom:1px solid rgba(0,119,182,0.2);
+    }
+    .nav-container{ display:flex; align-items:center; justify-content:space-between; padding:.85rem 0; }
+
+    .logo img {
+  height: 50px;   /* adjust as needed */
+  width: auto;
+  display: block;
+}
+
+    /* ════════════════════════════════════════
+       BRAND LOGO BUTTON
+       - Gradient pill: #0077b6 → #00c6e0
+       - Logo image recolored: icon = white, text = sky-blue (#7ee8ff)
+         achieved with a two-layer CSS filter trick:
+         1. brightness(0) invert(1)  → make everything pure white
+         2. Then for the text portion we keep white;
+            we target hue via sepia+hue-rotate to push it sky-blue.
+         Because the logo is a single JPEG we apply one filter that
+         shifts most of the orange → a bright sky-blue while keeping
+         overall luminosity high (looks white+cyan on gradient pill).
+    ════════════════════════════════════════ */
+    .stackly-brand {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      background: linear-gradient(100deg, #0077b6 0%, #1b92a7 50%, #00c6e0 100%);
+      padding: 7px 20px 7px 10px;
+      border-radius: 50px;
+      gap: 0;
+      border: none;
+      transition: all 0.35s cubic-bezier(0.34,1.4,0.64,1);
+      box-shadow: 0 4px 18px rgba(0,119,182,0.28);
+      position: relative;
+      overflow: hidden;
+    }
+    /* Shimmer sweep on hover */
+    .stackly-brand::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+      transition: left 0.5s ease;
+      pointer-events: none;
+    }
+    .stackly-brand:hover::before { left: 160%; }
+    .stackly-brand:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 8px 28px rgba(0,119,182,0.38);
+    }
+    .stackly-brand:active { transform: scale(0.97); }
+
+    /* The logo image inside the pill
+       CSS filter breakdown:
+         brightness(0)          → collapse everything to black
+         invert(1)              → flip to white
+         sepia(1)               → warm tint (needed to steer hue)
+         hue-rotate(165deg)     → push towards cyan/sky
+         saturate(3)            → vivid sky-blue
+         brightness(1.6)        → lighten back towards white-ish cyan
+       Result: icon & text both become a bright sky-blue (#7ee8ff range)
+       against the blue gradient pill — giving the white+sky-blue look.
+    */
+    .stackly-brand img {
+  height: 38px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  /* White logo with sky blue glow */
+  filter: brightness(0) invert(1);
+  transition: all 0.3s ease;
+    }
+    .stackly-brand:hover img {
+  filter: brightness(0) invert(1);
+  text-shadow: 0 0 8px rgba(0,212,255,0.8);
+    }
+    /* ════ END BRAND LOGO BUTTON ════ */
+
+    .nav-links{ display:flex; gap:1.8rem; align-items:center; flex-wrap:wrap; }
+    .nav-links a{ text-decoration:none; font-weight:500; color:#1e3a5f; transition:all .3s; cursor:pointer; position:relative; }
+    .nav-links a::after{ content:''; position:absolute; bottom:-5px; left:0; width:0; height:2px; background:#0077b6; transition:width .3s; }
+    .nav-links a:hover::after{ width:100%; }
+    .nav-links a:hover{ color:#0077b6; transform:translateY(-2px); }
+    .btn-login{ background:linear-gradient(95deg,#0077b6,#00a6c4); color:white; padding:6px 22px; border-radius:40px; font-weight:600; border:none; cursor:pointer; transition:all .3s; }
+    .btn-login:hover{ transform:translateY(-2px); box-shadow:0 6px 14px rgba(0,119,182,.25); }
+    .menu-icon{ display:none; font-size:1.7rem; cursor:pointer; color:#1e3a5f; }
+
+    @media(max-width:860px){
+      .menu-icon{ display:block; }
+      .nav-links{ position:fixed; top:68px; left:-100%; width:75%; height:calc(100vh - 68px); background:rgba(255,255,255,0.98); flex-direction:column; align-items:flex-start; padding:2rem; gap:1.5rem; transition:left .4s ease; z-index:999; backdrop-filter:blur(20px); }
+      .nav-links.active{ left:0; }
+    }
+
+    /* ── HERO ── */
+    .hero{ padding:3.5rem 0 4rem; position:relative; z-index:2; }
+    .hero-grid{ display:flex; align-items:center; gap:3rem; flex-wrap:wrap; }
+    .hero-content{ flex:1.2; animation:fadeSlideUp .9s ease-out; }
+    .hero-content h1{ font-size:3.6rem; font-weight:800; line-height:1.2; color:#0a2b36; margin-bottom:1rem; }
+    .hero-content h1 span{ background:linear-gradient(135deg,#0077b6,#00a6c4); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .search-card{ background:rgba(255,255,255,0.85); backdrop-filter:blur(8px); border:1px solid rgba(0,119,182,.2); padding:1.8rem; border-radius:24px; transition:all .4s; }
+    .search-card:hover{ transform:translateY(-5px); box-shadow:0 20px 35px -12px rgba(0,119,182,.2); }
+    .input-group{ flex:1; min-width:160px; position:relative; margin-bottom:.5rem; }
+    .input-group label{ font-size:.7rem; font-weight:700; color:#2c6e9e; text-transform:uppercase; display:block; margin-bottom:4px; }
+    .input-group input,.input-group select{ width:100%; padding:12px 12px 12px 0; border:none; border-bottom:2px solid rgba(0,119,182,.3); font-size:1rem; background:transparent; transition:all .3s; cursor:pointer; }
+    .input-group input:focus,.input-group select:focus{ border-bottom-color:#0077b6; outline:none; transform:translateY(-2px); }
+    .hero-image{ flex:1; animation:fadeInRight 1s ease; }
+    .hero-image img{ width:100%; border-radius:28px; box-shadow:0 20px 35px -12px rgba(0,0,0,.1); transition:transform .5s; }
+    .hero-image img:hover{ transform:scale(1.02); }
+
+    .scroll-reveal{ opacity:0; transform:translateY(50px); transition:all .8s cubic-bezier(0.2,.9,.4,1.2); }
+    .scroll-reveal.revealed{ opacity:1; transform:translateY(0); }
+    .section-title{ text-align:center; margin:4rem 0 2rem; }
+    .section-title h2{ font-size:2.3rem; font-weight:700; color:#0a2b36; position:relative; display:inline-block; }
+    .section-title h2:after{ content:''; position:absolute; bottom:-12px; left:50%; transform:translateX(-50%); width:70px; height:3px; background:#0077b6; transition:width .4s; }
+    .section-title:hover h2:after{ width:120px; }
+
+    .solutions-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:2rem; margin:2rem 0; }
+    .solution-card{ background:rgba(255,255,255,0.85); backdrop-filter:blur(4px); border-radius:24px; border:1px solid rgba(0,119,182,.15); transition:all .5s; cursor:pointer; padding:2rem 1.5rem; text-align:center; }
+    .solution-card:hover{ transform:translateY(-15px) scale(1.02); box-shadow:0 35px 50px -12px rgba(0,119,182,.25); border-color:#0077b6; }
+    .card-icon{ font-size:3.2rem; color:#0077b6; transition:all .4s; }
+    .solution-card:hover .card-icon{ transform:scale(1.15) rotate(5deg); }
+
+    .case-studies-btn{ background:linear-gradient(95deg,#0077b6,#00a6c4); color:white; padding:14px 32px; border-radius:50px; font-weight:700; border:none; cursor:pointer; transition:all .4s; animation:btnPulse 2s infinite; }
+    @keyframes btnPulse{ 0%{ box-shadow:0 0 0 0 rgba(0,119,182,.4); } 70%{ box-shadow:0 0 0 15px rgba(0,119,182,0); } 100%{ box-shadow:0 0 0 0 rgba(0,119,182,0); } }
+    .case-studies-btn:hover{ transform:translateY(-3px) scale(1.02); }
+
+    .stats-grid{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:1.5rem; }
+    .stat-item{ flex:1; background:rgba(255,255,255,0.85); backdrop-filter:blur(4px); border-radius:24px; padding:1.8rem; text-align:center; transition:all .4s; border:1px solid rgba(0,119,182,.15); }
+    .stat-item:hover{ transform:translateY(-10px); border-color:#0077b6; }
+    .stat-number{ font-size:2.6rem; font-weight:800; background:linear-gradient(135deg,#0077b6,#00a6c4); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+    .consultation-area{ background:linear-gradient(135deg,#ffffff,#d4eaf7); border-radius:32px; padding:3rem; margin:3rem 0; text-align:center; position:relative; overflow:hidden; transition:all .4s; border:1px solid rgba(0,119,182,.2); box-shadow:0 10px 30px rgba(0,119,182,.08); }
+    .consultation-area::before{ content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:radial-gradient(circle,rgba(0,119,182,.06) 0%,transparent 70%); animation:rotateGlow 20s linear infinite; }
+    @keyframes rotateGlow{ 0%{ transform:rotate(0deg); } 100%{ transform:rotate(360deg); } }
+    .consultation-area:hover{ transform:scale(1.01); box-shadow:0 20px 40px rgba(0,119,182,.15); border-color:rgba(0,119,182,.4); }
+    .consultation-title{ font-size:2rem; font-weight:700; background:linear-gradient(135deg,#0077b6,#00a6c4); -webkit-background-clip:text; background-clip:text; color:transparent; margin-bottom:.5rem; position:relative; z-index:2; }
+    .consultation-desc{ color:#2c5a7a; margin-bottom:1.5rem; position:relative; z-index:2; font-weight:500; }
+    .consultation-btn{ background:linear-gradient(95deg,#0077b6,#00a6c4); padding:14px 36px; border-radius:50px; font-weight:700; color:white; border:none; cursor:pointer; transition:all .3s; position:relative; z-index:2; animation:floatBtn 3s infinite ease-in-out; box-shadow:0 4px 15px rgba(0,119,182,.3); }
+    @keyframes floatBtn{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-5px); } }
+    .consultation-btn:hover{ transform:scale(1.05); box-shadow:0 8px 25px rgba(0,119,182,.4); }
+
+    .error-overlay{ position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.85); backdrop-filter:blur(12px); z-index:10000; display:flex; justify-content:center; align-items:center; visibility:hidden; opacity:0; transition:all .4s cubic-bezier(0.2,.9,.4,1.2); }
+    .error-overlay.active{ visibility:visible; opacity:1; }
+    .error-card{ background:linear-gradient(145deg,#ffffff,#f0f7fc); border-radius:48px; padding:3rem 2.5rem; text-align:center; max-width:500px; width:90%; border:1px solid #0077b6; box-shadow:0 30px 60px rgba(0,0,0,.3); animation:errorModalPop .5s cubic-bezier(0.34,1.2,0.64,1) forwards; }
+    @keyframes errorModalPop{ 0%{ transform:scale(.7); opacity:0; } 100%{ transform:scale(1); opacity:1; } }
+    .error-icon{ font-size:5rem; color:#0077b6; margin-bottom:1rem; animation:errorShake .5s ease-in-out infinite alternate; }
+    @keyframes errorShake{ 0%{ transform:rotate(0deg); } 100%{ transform:rotate(10deg); } }
+    .error-card h2{ font-size:4rem; font-weight:800; color:#0077b6; margin-bottom:.5rem; }
+    .error-card p{ color:#4a627a; margin-bottom:2rem; }
+    .error-close{ background:linear-gradient(95deg,#0077b6,#00a6c4); border:none; padding:12px 32px; border-radius:40px; color:white; font-weight:600; cursor:pointer; transition:all .3s; }
+    .error-close:hover{ transform:scale(1.05); box-shadow:0 0 20px rgba(0,119,182,.4); }
+
+    footer{ background:linear-gradient(135deg,#ffffff,#d4eaf7); color:#1e3a5f; padding:3rem 0 2rem; margin-top:2rem; border-top:1px solid rgba(0,119,182,.15); }
+    .footer-grid{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:2rem; }
+    .footer-col h4{ color:#0077b6; margin-bottom:1rem; font-size:1.1rem; font-weight:700; }
+    .footer-col p,.footer-col a,.footer-col span{ color:#2c5a7a; text-decoration:none; transition:.3s; cursor:pointer; }
+    .footer-col a:hover,.footer-col span:hover{ color:#0077b6; transform:translateX(5px); display:inline-block; }
+    .quick-links{ display:flex; flex-direction:column; gap:.6rem; }
+    .quick-links span{ cursor:pointer; transition:.3s; }
+    .quick-links span:hover{ color:#0077b6; transform:translateX(5px); }
+    .social-icons{ display:flex; gap:1.2rem; flex-wrap:wrap; margin-top:.5rem; }
+    .social-icons a{ color:#2c5a7a; font-size:1.6rem; cursor:pointer; transition:all .3s; }
+    .social-icons a:hover{ color:#0077b6; transform:translateY(-6px) scale(1.1); }
+    .copyright{ text-align:center; margin-top:2rem; padding-top:1.5rem; border-top:1px solid rgba(0,119,182,.15); font-size:.8rem; color:#2c5a7a; }
+
+    @keyframes fadeSlideUp{ 0%{ opacity:0; transform:translateY(40px); } 100%{ opacity:1; transform:translateY(0); } }
+    @keyframes fadeInRight{ 0%{ opacity:0; transform:translateX(50px); } 100%{ opacity:1; transform:translateX(0); } }
+    @media(max-width:740px){
+      .hero-content h1{ font-size:2.3rem; }
+      .container{ padding:0 20px; }
+      .consultation-title{ font-size:1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="gradient-bg"></div>
+<div class="waves-container">
+  <svg class="waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none">
+    <defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"/></defs>
+    <g class="parallax">
+      <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(0,119,182,0.1)"/>
+      <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(0,119,182,0.07)"/>
+      <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(0,167,196,0.05)"/>
+    </g>
+  </svg>
+</div>
+<div class="particles" id="particleContainer"></div>
+
+<!-- LOADER -->
+<div class="loader-wrapper" id="loaderWrapper">
+  <div class="loader-content">
+    <div class="loader-logo">STACKLY<span>IT</span></div>
+    <div class="loader-dots"><div></div><div></div><div></div></div>
+    <p style="color:#00d4ff;margin-top:18px;">INITIALIZING SECURE CONNECTION...</p>
+  </div>
+</div>
+
+<!-- 404 MODAL -->
+<div class="error-overlay" id="errorOverlay">
+  <div class="error-card">
+    <div class="error-icon"><i class="fas fa-compass"></i></div>
+    <h2>404</h2>
+    <p>Oops! The page you're looking for seems to have wandered off into the digital void.</p>
+    <button class="error-close" id="closeErrorBtn">&#x27F3; Return to Home</button>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="container nav-container">
+
+    <a href="#" class="logo">
+      <img src="/image/Gemini_Generated_Image_9mta899mta899mta.webp" alt="Stackly IT">
+    </a>
+
+    <div class="menu-icon" id="mobileMenuIcon"><i class="fas fa-bars"></i></div>
+    <div class="nav-links" id="navLinks">
+      <a class="nav-link-item">Home</a>
+      <a class="nav-link-item">About Us</a>
+      <a class="nav-link-item">Services</a>
+      <a class="nav-link-item">Projects</a>
+      <a class="nav-link-item">Blog</a>
+      <a class="nav-link-item">Contact</a>
+      <button class="btn-login" id="loginBtn">Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-content">
+      <h1><span>Stackly IT</span><br>Next-Gen<br>Corporate Solutions</h1>
+      <p>AI-driven infrastructure, cloud-native platforms, and enterprise digital transformation.</p>
+      <div class="search-card">
+        <div class="input-group"><label><i class="fas fa-cloud"></i> Service</label><input type="text" placeholder="Cloud, AI, DevOps"></div>
+        <div class="input-group"><label><i class="fas fa-chart-line"></i> Industry</label><select><option>Fintech</option><option>Healthcare</option><option>Retail Tech</option></select></div>
+        <div class="input-group"><label><i class="fas fa-expand-alt"></i> Scale</label><select><option>Startup</option><option>Enterprise</option><option>Global Corp</option></select></div>
+        <button class="btn-login" id="searchSolutionBtn" style="padding:8px 24px;">Explore &rarr;</button>
+      </div>
+    </div>
+    <div class="hero-image"><img src="https://images.unsplash.com/photo-1581091226033-d5c48150dbaa?w=700&h=500&fit=crop&fm=webp&q=70" alt="IT Solutions"></div>
+  </div>
+</section>
+
+<!-- SOLUTIONS -->
+<div class="container">
+  <div class="section-title scroll-reveal"><h2>Enterprise IT Solutions</h2></div>
+  <div class="solutions-grid">
+    <div class="solution-card scroll-reveal"><div class="card-icon"><i class="fas fa-cloud-upload-alt"></i></div><h3>Cloud Native</h3><p>Multi-cloud orchestration &amp; serverless architectures.</p></div>
+    <div class="solution-card scroll-reveal"><div class="card-icon"><i class="fas fa-brain"></i></div><h3>AI &amp; Analytics</h3><p>Generative AI &amp; predictive analytics.</p></div>
+    <div class="solution-card scroll-reveal"><div class="card-icon"><i class="fas fa-shield-alt"></i></div><h3>Cyber Resilience</h3><p>Zero-trust security &amp; compliance.</p></div>
+    <div class="solution-card scroll-reveal"><div class="card-icon"><i class="fas fa-code-branch"></i></div><h3>DevSecOps</h3><p>Automated CI/CD pipelines.</p></div>
+  </div>
+</div>
+
+<!-- CORPORATE STORY -->
+<div class="container scroll-reveal" style="background:rgba(255,255,255,0.85);border-radius:32px;padding:3rem;text-align:center;backdrop-filter:blur(4px);">
+  <h3><i class="fas fa-microchip" style="color:#0077b6;"></i> Stackly IT &mdash; Engineering Excellence</h3>
+  <p style="margin-top:1rem;">500+ digital transformations, 40% cost reduction, and Fortune 500 trust.</p>
+  <button class="case-studies-btn" id="animatedCaseStudiesBtn" style="margin-top:1.5rem;"><i class="fas fa-chart-line"></i> VIEW CASE STUDIES &rarr;</button>
+</div>
+
+<!-- STATISTICS -->
+<div class="container">
+  <div class="section-title scroll-reveal"><h2>Stackly IT Impact</h2></div>
+  <div class="stats-grid">
+    <div class="stat-item scroll-reveal"><div class="stat-number" data-target="520">0+</div><div>Clients</div></div>
+    <div class="stat-item scroll-reveal"><div class="stat-number" data-target="99.9">0%</div><div>SLA Uptime</div></div>
+    <div class="stat-item scroll-reveal"><div class="stat-number" data-target="210">0+</div><div>AI Models</div></div>
+    <div class="stat-item scroll-reveal"><div class="stat-number" data-target="24">0/7</div><div>Support</div></div>
+  </div>
+</div>
+
+<!-- TESTIMONIAL -->
+<div class="container">
+  <div class="scroll-reveal" style="background:rgba(255,255,255,0.85);border-radius:28px;padding:2.5rem;text-align:center;backdrop-filter:blur(4px);margin:2rem 0;">
+    <i class="fas fa-quote-left" style="font-size:2rem;color:#0077b6;"></i>
+    <p style="margin-top:.5rem;">"Stackly IT revolutionized our cloud strategy, reducing latency by 60%."</p>
+    <div style="margin-top:1rem;font-weight:600;">- Anjali Sharma, CTO</div>
+  </div>
+</div>
+
+<!-- CONSULTATION -->
+<div class="container">
+  <div class="consultation-area scroll-reveal">
+    <div class="consultation-title">&#x1F680; Ready to Transform Your Business?</div>
+    <div class="consultation-desc">Get a free consultation with our solution architects and discover tailored IT strategies.</div>
+    <button class="consultation-btn" id="consultationBtn">Schedule a Consultation &rarr;</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container footer-grid">
+    <div class="footer-col">
+      <div style="font-size:1.5rem;color:#0077b6;font-weight:700;">STACKLY<span style="color:#00a6c4;">IT</span></div>
+      <p style="margin-top:.5rem;">Corporate digital engineers.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <div class="quick-links">
+        <span class="footer-link">Home</span><span class="footer-link">About Us</span><span class="footer-link">Services</span>
+        <span class="footer-link">Projects</span><span class="footer-link">Blog</span><span class="footer-link">Contact</span>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <div class="quick-links">
+        <span class="footer-link">Whitepapers</span><span class="footer-link">Tech Blog</span>
+        <span class="footer-link">Events</span><span class="footer-link">Support</span>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Connect</h4>
+      <div class="social-icons">
+        <a class="social-icon-link"><i class="fab fa-linkedin-in"></i></a>
+        <a class="social-icon-link"><i class="fab fa-twitter"></i></a>
+        <a class="social-icon-link"><i class="fab fa-github"></i></a>
+        <a class="social-icon-link"><i class="fab fa-slack"></i></a>
+        <a class="social-icon-link"><i class="fab fa-instagram"></i></a>
+        <a class="social-icon-link"><i class="fab fa-youtube"></i></a>
+      </div>
+      <p style="margin-top:1rem;">hello@stacklyit.com</p>
+    </div>
+  </div>
+  <div class="copyright"><p>&copy; 2026 Stackly IT &mdash; All rights reserved. | Innovation at scale</p></div>
+</footer>
+
+<script>
+  window.addEventListener('load', () => {
+    const loader = document.getElementById('loaderWrapper');
+    setTimeout(() => { if(loader){ loader.style.opacity='0'; loader.style.visibility='hidden'; } }, 1500);
+    generateParticles();
+  });
+
+  function generateParticles() {
+    const c = document.getElementById('particleContainer');
+    for(let i=0;i<60;i++){
+      const p = document.createElement('div');
+      p.classList.add('particle');
+      p.style.width = (Math.random()*8+2)+'px';
+      p.style.height = p.style.width;
+      p.style.left = Math.random()*100+'%';
+      p.style.animationDelay = Math.random()*15+'s';
+      p.style.animationDuration = 8+Math.random()*12+'s';
+      c.appendChild(p);
+    }
+  }
+
+  document.getElementById('stacklyReloadImageBtn')?.addEventListener('click', ()=> location.reload());
+
+  const errorOverlay = document.getElementById('errorOverlay');
+  const show404 = e => { if(e) e.preventDefault(); errorOverlay.classList.add('active'); };
+  const hide404 = () => errorOverlay.classList.remove('active');
+  document.getElementById('closeErrorBtn')?.addEventListener('click', hide404);
+  errorOverlay?.addEventListener('click', e => { if(e.target===errorOverlay) hide404(); });
+
+  document.querySelectorAll('.nav-link-item,.btn-login,.social-icon-link,.footer-link,#searchSolutionBtn,#animatedCaseStudiesBtn,#consultationBtn,.solution-card')
+    .forEach(el => el.addEventListener('click', show404));
+
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('revealed'); });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.scroll-reveal').forEach(el => revealObs.observe(el));
+
+  const animateCounter = el => {
+    let target = parseFloat(el.dataset.target), current = 0, inc = target/55;
+    const upd = () => {
+      current += inc;
+      if(current < target){
+        el.innerText = target===24 ? Math.floor(current)+'/7' : target===99.9 ? current.toFixed(1)+'%' : Math.floor(current).toLocaleString()+'+';
+        requestAnimationFrame(upd);
+      } else {
+        el.innerText = target===24 ? '24/7' : target===99.9 ? '99.9%' : target.toLocaleString()+'+';
+      }
+    };
+    upd();
+  };
+  const cntObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting){ animateCounter(e.target); cntObs.unobserve(e.target); } });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.stat-number').forEach(c => cntObs.observe(c));
+
+  const menuIcon = document.getElementById('mobileMenuIcon');
+  const navLinks = document.getElementById('navLinks');
+  menuIcon?.addEventListener('click', () => {
+    navLinks.classList.toggle('active');
+    const ic = menuIcon.querySelector('i');
+    if(ic){ ic.classList.toggle('fa-times'); ic.classList.toggle('fa-bars'); }
+  });
+  document.querySelectorAll('.nav-links a,.btn-login').forEach(l => l.addEventListener('click', () => {
+    navLinks.classList.remove('active');
+    const ic = menuIcon?.querySelector('i');
+    if(ic){ ic.classList.add('fa-bars'); ic.classList.remove('fa-times'); }
+  }));
+</script>
+</body>
+</html>
